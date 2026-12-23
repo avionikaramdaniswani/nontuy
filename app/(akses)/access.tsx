@@ -8,7 +8,7 @@ import {account} from '../account'
 export default function Access({posters}:{posters:string[]}){
  const signup=usePathname()==='/daftar'
  const next=useSearchParams().get('next')||'/'
- const back=/^\/film\/[\w-]{1,180}$/.test(next)?next:'/'
+ const back=/^\/(?:film|platform)\/[\w-]{1,360}$/.test(next)?next:'/'
  const suffix=back==='/'?'':'?next='+encodeURIComponent(back)
  const [busy,wait]=useState(false),[error,warn]=useState(''),[show,reveal]=useState(false)
  const form=useRef<HTMLFormElement>(null)
@@ -27,7 +27,7 @@ export default function Access({posters}:{posters:string[]}){
    <p>Simpan favoritmu dan lanjutkan dari episode terakhir.</p></div>
   </div>
   <div className="entry">
-   <Link className="return" href={back}><ArrowLeft size={16}/>{back==='/'?'Beranda':'Kembali ke film'}</Link>
+   <Link className="return" href={back}><ArrowLeft size={16}/>{back==='/'?'Beranda':'Kembali'}</Link>
    <form ref={form} onSubmit={async e=>{
     e.preventDefault()
     if(busy)return
