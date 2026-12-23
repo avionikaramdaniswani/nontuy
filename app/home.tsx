@@ -2,7 +2,7 @@
 import Drama from './drama'
 import {useEffect,useState,useRef} from 'react'
 import {Play,Bookmark,Search,X,ChevronLeft,ChevronRight,Check,Clapperboard,UserRound} from 'lucide-react'
-import Account,{account} from './account'
+import {account} from './account'
 import Link from 'next/link'
 import type {Film} from './catalog'
 type Library={saved:string[],time:Record<string,number>}
@@ -67,7 +67,7 @@ export default function Home({films,demo,offline,details}:{films:Film[],demo?:bo
  <header><button className="logo" onClick={()=>navigate('Beranda')}><i><Play fill="white" size={20}/></i>non<span>tuy</span></button>
  <nav>{['Beranda','Jelajahi','Daftarku','Riwayat'].map(t=><button key={t} className={tab===t?'active':''} onClick={()=>navigate(t)}>{t}</button>)}</nav>
  {!details&&<label><Search size={18}/><input placeholder="Cari film..." type="search" value={q} onChange={e=>search(e.target.value)}/></label>}
- <button className="login" style={{marginLeft:details?"auto":undefined}} onClick={()=>open('account')}><UserRound size={17}/>{uid?'Akun':'Masuk'}</button></header>
+ <button className="login" style={{marginLeft:details?"auto":undefined}} onClick={()=>{if(uid)open('account');else location.href='/masuk?next='+encodeURIComponent(location.pathname)}}><UserRound size={17}/>{uid?'Akun':'Masuk'}</button></header>
  {(msg||offline)&&<aside>{msg||'API tidak tersedia. Menampilkan film demo.'}</aside>}
  {details?<Detail {...{film,details,uid,lib,open,toggle,active,choose}}/>:<>{home&&<section className={demo?"":"drakor"} style={{backgroundImage:'linear-gradient(90deg,#09090b 1%,#09090be6 20%,transparent 86%),linear-gradient(0deg,#09090b,transparent 55%),url('+(film.image||'https://i.ytimg.com/vi/'+film.id+'/maxresdefault.jpg')+'),url('+(film.image||cover(film.id))+')'}}>
  {film.image&&<img className="poster" src={film.image} alt=""/>}<div className="tag"><Clapperboard size={17}/> PILIHAN NONTUY</div>
@@ -86,7 +86,7 @@ export default function Home({films,demo,offline,details}:{films:Film[],demo?:bo
  <footer>Nontuy {demo&&<> · Koleksi demo dari <a href="https://studio.blender.org/films/">Blender Studio ↗</a></>}</footer></main></>}
  {modal&&<div className="overlay" onClick={()=>open('')}><div role="dialog" aria-modal="true" className={modal==='account'?'account':'video'} onClick={e=>e.stopPropagation()}>
  <button className="close" aria-label="Tutup" onClick={()=>open('')}><X/></button>
- {modal==='account'?<Account name={uid}/>:uid&&<><h2>{films.find(f=>f.id===modal)?.title}</h2>{!demo?<Drama initial={episode} episodes={details?.episodes||[]} id={modal} lib={lib.time} save={(episode,time)=>update({...latest.current,time:{...latest.current.time,[modal]:episode*100000+time}})}/>:<Player id={modal} start={lib.time[modal]||0} save={t=>update({...latest.current,time:{...latest.current.time,[modal]:t}})}/> } </>}
+ {modal==='account'?<><h2>Hai, {uid}</h2><button className="primary" onClick={async()=>{try{await account({action:"logout"});location.reload()}catch{message("Gagal keluar. Coba lagi.");open("")}}}>Keluar</button></>:uid&&<><h2>{films.find(f=>f.id===modal)?.title}</h2>{!demo?<Drama initial={episode} episodes={details?.episodes||[]} id={modal} lib={lib.time} save={(episode,time)=>update({...latest.current,time:{...latest.current.time,[modal]:episode*100000+time}})}/>:<Player id={modal} start={lib.time[modal]||0} save={t=>update({...latest.current,time:{...latest.current.time,[modal]:t}})}/> } </>}
  </div></div>}
  </>
 }
@@ -95,7 +95,7 @@ export default function Home({films,demo,offline,details}:{films:Film[],demo?:bo
 function Detail({film,details:d,uid,lib,open,toggle,active,choose}:{film:Film,details:Details,uid:string,lib:Library,open:(id:string)=>void,toggle:(id:string)=>void,active:boolean,choose:(n:number)=>void}){
  const art=film.image||'https://i.ytimg.com/vi/'+film.id+'/hqdefault.jpg'
  const last=Math.floor((lib.time[film.id]||0)/100000)
- function watch(n:number){choose(n);open(uid?film.id:'account')}
+ function watch(n:number){if(!uid){location.href='/masuk?next='+encodeURIComponent(location.pathname);return}choose(n);open(film.id)}
  return <main className="detail">
  <div className="backdrop" style={{backgroundImage:'url('+JSON.stringify(d.banner||art)+')'}}/>
  <Link href="/">← Beranda</Link>
@@ -115,5 +115,3 @@ function Detail({film,details:d,uid,lib,open,toggle,active,choose}:{film:Film,de
  </div>}
  </main>
 }
-
-
